@@ -1,4 +1,4 @@
-"""Small idempotent importer and daily report for synthetic CRM events."""
+"""Импорт событий CRM без дублей и формирование дневной сводки."""
 import argparse
 import json
 import sqlite3
@@ -6,7 +6,7 @@ from datetime import datetime, date, timezone, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-MOSCOW = timezone(timedelta(hours=3))  # Current Moscow time for this example.
+MOSCOW = timezone(timedelta(hours=3))  # Московское время для этого примера.
 
 
 def connect(path):
@@ -18,11 +18,11 @@ def connect(path):
 def moscow_time(value):
     dt = datetime.fromisoformat(value)
     if dt.tzinfo is None:
-        raise ValueError("Timestamp must contain a UTC offset")
+        raise ValueError("В дате и времени должен быть указан часовой пояс")
     return dt.astimezone(MOSCOW).isoformat(timespec="microseconds")
 
 
-# Fixed schemas: table names and columns are never derived from input.
+# Названия таблиц и полей задаются в коде, а не во входных данных.
 EVENTS = {
     "visit": ("visits", ("visit_id",), ()),
     "lead": ("leads", ("source", "account_id", "lead_id"), ("visit_id",)),
@@ -36,10 +36,10 @@ EVENTS = {
 
 
 def import_events(conn, events):
-    """Import one batch atomically. Exact repeats are ignored.
+    """Импортирует пакет одной транзакцией, пропуская точные повторы.
 
-    Events may reference data not yet received; reconciliation is done by
-    SQL joins, not by requiring parents to arrive first.
+    Связанные события могут поступать позже: данные сопоставляются
+    по идентификаторам в SQL-запросах.
     """
     with conn:
         for event in events:
@@ -54,11 +54,11 @@ def import_events(conn, events):
             for name, value in zip(names, values):
                 if name == "house_nights":
                     if type(value) is not int or value < 1:
-                        raise ValueError("house_nights must be a positive integer")
+                        raise ValueError("Количество домо-ночей должно быть положительным целым числом")
                 elif name == "visit_id" and table == "leads" and value is None:
                     continue
                 elif not isinstance(value, str) or not value:
-                    raise ValueError(f"{name} must be a non-empty string")
+                    raise ValueError(f"{name} должно быть непустой строкой")
 
             where = " AND ".join(f"{key} = ?" for key in keys)
             existing = conn.execute(
@@ -67,8 +67,8 @@ def import_events(conn, events):
             ).fetchone()
             if existing is not None:
                 if existing != values:
-                    # Do not silently overwrite a different event with the same ID.
-                    raise ValueError(f"Different payload for {table} key {values[:len(keys)]}")
+                    # Не перезаписываем другое событие с тем же идентификатором.
+                    raise ValueError(f"Разные данные для {table} key {values[:len(keys)]}")
                 continue
             placeholders = ", ".join("?" for _ in names)
             conn.execute(

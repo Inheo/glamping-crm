@@ -1,4 +1,4 @@
--- :day is the Moscow calendar date (YYYY-MM-DD).
+-- :day — календарная дата по Москве (ГГГГ-ММ-ДД).
 WITH ranked_prepayments AS (
     SELECT p.*, ROW_NUMBER() OVER (
         PARTITION BY p.booking_id

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>На Краю Земли · Дневная сводка</title>
+<style>
+:root{color-scheme:light;--green:#235b45;--ink:#20352c;--muted:#60746a;--line:#dce7df;--paper:#fff;--bg:#f4f7f3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1072px;padding:38px 24px 52px;margin:auto}header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:26px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:var(--green)}h1{font-size:clamp(28px,5vw,39px);line-height:1.14;margin:6px 0 8px;letter-spacing:-.8px}p{margin:0;color:var(--muted)}.badge{display:inline-block;background:#e6efe7;color:var(--green);padding:7px 12px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:0 0 20px}.card,.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:21px}.card .label{font-weight:650;color:var(--muted);font-size:14px}.card strong{display:block;font-size:44px;line-height:1.1;margin:7px 0 8px;letter-spacing:-1.6px;color:var(--green);font-variant-numeric:tabular-nums}.card p{font-size:13px}.panel{margin-top:16px}h2{font-size:20px;margin:0 0 5px;letter-spacing:-.3px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}button{border:1px solid var(--green);background:var(--green);color:white;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer}button.secondary{color:var(--green);background:#fff}button:disabled{opacity:.55;cursor:wait}button:focus-visible{outline:3px solid #a6c8b3;outline-offset:3px}.result{border-left:3px solid #71a48a;background:#edf5ee;border-radius:5px;padding:12px 14px;min-height:48px;color:var(--green)}.result.error{border-color:#b33d36;color:#8e302b;background:#fff0ee}.table-wrap{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:10px 12px;border-bottom:1px solid #e8eee8;vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:650;text-transform:uppercase;letter-spacing:.5px}td{font-size:14px}td:first-child{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}td:last-child{white-space:nowrap}.chip{font-size:12px;font-weight:600;padding:3px 8px;border-radius:7px;background:#edf5ee;color:var(--green)}.chip.duplicate{background:#ffefd4;color:#795521}.note{font-size:13px;margin-top:10px}footer{font-size:12px;color:var(--muted);margin-top:18px}
+@media(max-width:640px){main{padding:24px 14px}header{flex-direction:column}.cards{grid-template-columns:1fr;gap:9px}.card{padding:15px}.card strong{font-size:36px}.panel{padding:15px}th,td{padding:8px}button{width:100%}}
+</style>
+</head>
+<body><main>
+<header><div><div class="eyebrow">На Краю Земли · демонстрация CRM</div><h1>Дневная сводка</h1><p>20 декабря 2026 года · московское время</p></div><span class="badge">Тестовые данные</span></header>
+<section class="cards" aria-label="Итоги дня">
+<article class="card"><div class="label">Уникальные заявки</div><strong id="unique_leads">—</strong><p>Два кабинета ВК и форма на сайте.</p></article>
+<article class="card"><div class="label">Первые предоплаты</div><strong id="first_prepayments">—</strong><p>Только первая оплата каждой брони.</p></article>
+<article class="card"><div class="label">Проданные домо-ночи</div><strong id="sold_house_nights">—</strong><p>Отменённая до оплаты бронь не учтена.</p></article>
+</section>
+<section class="panel"><h2>Проверка импорта</h2><p>Повторите загрузку или проверьте, как система обработает события в другом порядке.</p>
+<div class="actions"><button id="repeat" disabled>Повторить импорт</button><button class="secondary" id="shuffle" disabled>Проверить другой порядок</button></div>
+<div class="result" id="result" role="status" aria-live="polite">Загрузка отчёта…</div>
+</section>
+<section class="panel"><h2>Какие события поступили</h2><p>Порядок строк соответствует порядку получения данных, а не времени событий.</p>
+<div class="table-wrap"><table><thead><tr><th>Время</th><th>Событие</th><th>Детали</th><th>Входные данные</th></tr></thead><tbody id="events"></tbody></table></div>
+<p class="note">Заявка 42 из кабинета ВК №2 отличается от заявки 42 из кабинета №1. Визит V1 поступил после формы, но система связала их.</p>
+</section><footer>Отчёт получен из SQLite через SQL-запрос. Данные не относятся к реальным гостям.</footer>
+</main>
+<script>
+const result = document.getElementById('result');
+const buttons = [...document.querySelectorAll('button')];
+function showReport(report) {
+ for (const [key, value] of Object.entries(report)) document.getElementById(key).textContent = value;
+}
+function showEvents(rows) {
+ const tbody = document.getElementById('events'); tbody.replaceChildren();
+ for(const row of rows) {
+   const tr = document.createElement('tr');
+   for(const value of [row.time,row.title,row.detail]) {const td=document.createElement('td');td.textContent=value;tr.append(td);}
+   const td=document.createElement('td'), chip=document.createElement('span');
+   chip.className='chip'+(row.duplicate?' duplicate':'');chip.textContent=row.duplicate?'Повтор':'Новое событие';td.append(chip);tr.append(td);tbody.append(tr);
+ }
+}
+async function request(path, method='GET') {
+ const response = await fetch(path,{method});
+ if(!response.ok) throw new Error('Не удалось получить данные');
+ return response.json();
+}
+function message(text, error=false){result.textContent=text;result.classList.toggle('error',error);}
+async function action(callback) {
+ buttons.forEach(b=>b.disabled=true);
+ try {await callback();} catch(err){message('Не удалось выполнить проверку. Попробуйте ещё раз.',true);}
+ finally {buttons.forEach(b=>b.disabled=false);}
+}
+async function load() {
+ const data=await request('/api/report');
+ showReport(data.report);showEvents(data.events);
+ const i=data.import;
+ message('Получено: '+i.received+' · Добавлено: '+i.inserted+' · Пропущено повторов: '+i.duplicates);
+}
+document.getElementById('repeat').onclick=()=>action(async()=>{
+ const data=await request('/api/reimport','POST');showReport(data.report);
+ const i=data.import;message('Повторная загрузка: добавлено '+i.inserted+' из '+i.received+' событий. '+i.duplicates+' повторов пропущено. '+(i.inserted===0?'Итоги не изменились.':'Итоги обновлены.'));
+});
+document.getElementById('shuffle').onclick=()=>action(async()=>{
+ const data=await request('/api/shuffle','POST');
+ message(data.matches?'Проверка пройдена: события переданы по одному в перемешанном порядке. Итоги совпали: '+data.report.unique_leads+' заявки, '+data.report.first_prepayments+' предоплата, '+data.report.sold_house_nights+' домо-ночи.':'Итоги не совпали.',!data.matches);
+});
+action(load);
+</script>
+</body></html>
