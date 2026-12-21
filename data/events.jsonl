@@ -1,0 +1,11 @@
+{"type":"lead","source":"vk","account_id":"1","lead_id":"42","occurred_at":"2026-12-20T10:00:00+03:00"}
+{"type":"lead","source":"vk","account_id":"1","lead_id":"42","occurred_at":"2026-12-20T10:00:00+03:00"}
+{"type":"lead","source":"vk","account_id":"2","lead_id":"42","occurred_at":"2026-12-20T10:05:00+03:00"}
+{"type":"lead","source":"site","account_id":"main","lead_id":"F1","visit_id":"V1","occurred_at":"2026-12-20T10:10:00+03:00"}
+{"type":"visit","visit_id":"V1","occurred_at":"2026-12-20T10:08:00+03:00"}
+{"type":"booking","booking_id":"B1","lead_source":"vk","lead_account_id":"1","lead_id":"42","house_nights":2,"occurred_at":"2026-12-20T10:20:00+03:00"}
+{"type":"payment","payment_id":"P1","booking_id":"B1","kind":"prepayment","occurred_at":"2026-12-20T10:30:00+03:00"}
+{"type":"payment","payment_id":"P1","booking_id":"B1","kind":"prepayment","occurred_at":"2026-12-20T10:30:00+03:00"}
+{"type":"payment","payment_id":"P2","booking_id":"B1","kind":"additional","occurred_at":"2026-12-20T11:00:00+03:00"}
+{"type":"booking","booking_id":"B2","lead_source":"vk","lead_account_id":"2","lead_id":"42","house_nights":1,"occurred_at":"2026-12-20T10:25:00+03:00"}
+{"type":"cancellation","booking_id":"B2","occurred_at":"2026-12-20T10:35:00+03:00"}
