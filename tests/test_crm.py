@@ -58,7 +58,7 @@ class ImportTests(unittest.TestCase):
         events = [dict(e) for e in self.events]
         for e in events:
             if e.get("payment_id") == "P1":
-                e["occurred_at"] = "2026-12-20T21:15:00+00:00"  # Next day in Moscow.
+                e["occurred_at"] = "2026-12-20T21:15:00+00:00"  # Следующий день по Москве.
             elif e.get("payment_id") == "P2":
                 e["occurred_at"] = "2026-12-21T08:00:00+00:00"
         import_events(self.conn, events)
