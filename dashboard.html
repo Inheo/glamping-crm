@@ -12,7 +12,7 @@
 </head>
 <body><main>
 <header><div><div class="eyebrow">На Краю Земли · демонстрация CRM</div><h1>Дневная сводка</h1><p>Показатели рассчитываются по фактически загруженным событиям.</p></div><span class="badge">Тестовые данные</span></header>
-<div class="section-title"><label class="date-label">Дата отчёта (Москва) <input type="date" id="day" value="2026-12-20" required></label><button type="button" class="ghost danger" id="reset">Начать с пустой базы</button></div>
+<div class="section-title"><label class="date-label">Дата отчёта (Москва) <input type="date" id="day" value="2026-12-20" required></label><button type="button" class="ghost danger" id="reset">Очистить базу данных</button></div>
 <section class="cards" aria-label="Итоги дня">
 <article class="card"><div class="label">Уникальные заявки</div><strong id="unique_leads">0</strong><p>Заявки из всех источников без повторов.</p></article>
 <article class="card"><div class="label">Первые предоплаты</div><strong id="first_prepayments">0</strong><p>Первая предоплата по каждой брони.</p></article>
@@ -20,7 +20,7 @@
 </section>
 <section class="panel">
 <div class="section-title"><div><h2>События для импорта</h2><p>Подготовьте список, затем загрузите его в систему.</p></div></div>
-<div class="toolbar"><div class="group"><button type="button" class="secondary" id="example">Пример из ТЗ</button><button type="button" class="ghost" id="clear">Очистить список</button><label class="file ghost">Загрузить JSON/JSONL<input type="file" id="file" accept=".json,.jsonl,application/json,text/plain"></label></div><button type="button" id="add">+ Добавить событие</button></div>
+<div class="toolbar"><div class="group"><button type="button" class="secondary" id="example">Загрузить JSON из тестового задания</button><button type="button" class="ghost" id="clear">Очистить список событий</button><label class="file ghost">Выбрать свой JSON/JSONL<input type="file" id="file" accept=".json,.jsonl,application/json,text/plain"></label></div><button type="button" id="add">+ Добавить событие</button></div>
 <form id="editor" class="form-box" hidden>
 <div class="form-grid"><label class="field">Тип события<select id="type"><option value="lead">Заявка</option><option value="visit">Визит сайта</option><option value="booking">Бронь</option><option value="payment">Платёж</option><option value="cancellation">Отмена брони</option></select></label><label class="field">Дата и время (Москва)<input type="datetime-local" id="occurred" required></label></div>
 <div id="fields" class="form-grid" style="margin-top:12px"></div>
@@ -130,7 +130,7 @@ $('import').onclick=()=>run(async()=>{
  const same=Object.keys(r.report).every(k=>r.report[k]===r.before[k]);
  message('Получено '+r.received+' · Добавлено '+r.inserted+' · Пропущено повторов '+r.duplicates+'. '+(same?'Итоги не изменились.':'Сводка обновлена.'));
 });
-$('reset').onclick=()=>{if(!confirm('Очистить демонстрационную базу? Список событий останется.'))return;run(async()=>{const r=await request('/api/reset',{day:$('day').value});statuses=[];report(r.report);message('Демонстрационная база очищена. Можно загрузить список заново.');});};
-run(async()=>{const r=await request('/api/example');queue=r.events;$('day').value=r.day;await loadReport();message('Пример из задания готов к загрузке. Сводка показывает только уже импортированные события.');});
+$('reset').onclick=()=>{if(!confirm('Удалить все импортированные события? Сводка обнулится, подготовленный список останется.'))return;run(async()=>{const r=await request('/api/reset',{day:$('day').value});statuses=[];report(r.report);message('База данных очищена. Все показатели обнулены; список событий сохранён.');});};
+run(async()=>{const r=await request('/api/example');queue=r.events;$('day').value=r.day;await loadReport();message('JSON из тестового задания уже выбран. Нажмите «Импортировать список», чтобы загрузить его в базу.');});
 </script>
 </body></html>
